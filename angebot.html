@@ -65,7 +65,7 @@ main{max-width:680px;margin:0 auto;padding:12px 14px 190px}
 .sum{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;margin-bottom:10px}
 .sum>span{min-width:0}.sum b{display:block;font-size:16px;font-weight:800;color:#1C1C1E;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .sum i{display:block;font-style:normal;font-size:13px;font-weight:600;color:#8A8A8E;margin-top:1px}#sumR i{white-space:nowrap}   /* nichts abschneiden (02.11.2026) */
-#sumR{flex:0 0 auto;text-align:right}#sumR b{font-size:19px}
+#sumR{flex:0 0 auto;text-align:right}#sumR b{font-size:19px}#sumR .sumTag{color:#1C1C1E;font-weight:700}
 #senden{display:block}#senden.aus button{opacity:.45;pointer-events:none}   /* Knopf-Paar WhatsApp und Kopieren (02.11.2026) */
 .mehr{display:flex;justify-content:center;gap:18px;margin-top:9px;white-space:nowrap}
 .mehr span{white-space:nowrap;font-size:14px;font-weight:800;color:#6E6E73;cursor:pointer;padding:4px 2px}
@@ -128,6 +128,7 @@ mark{background:#FFF1A8;color:inherit;border-radius:3px}
 .pbTipp a{color:#C4161C;font-weight:700;text-decoration:none;white-space:nowrap;cursor:pointer}
 .pbFrei{font-size:13px;color:#6E6E73;margin:7px 16px 0;line-height:1.4}
 .pfl{color:#FF3B30}
+.pbTag{flex:none;font-size:14px;color:#6E6E73;white-space:nowrap;font-variant-numeric:tabular-nums}   /* Preis pro Tag neben dem Preis (24.11.2026) */
 /* in einer weißen Karte (Mietvertrag, Angebot, Anfrage): ohne eigenen Kasten, bündig */
 .karte .pbGr,.k .pbGr{background:transparent;border-radius:0;margin-top:2px}
 .karte .pbF,.k .pbF{padding-left:0;padding-right:0}
@@ -183,6 +184,7 @@ html.nxNeu.knNeu .pbGr .pbF input:focus{background-color:var(--rg-karte)!importa
 html.nxNeu.knNeu .k.knP .pbTipp{font-size:13px!important;font-weight:400!important;color:var(--rg-t2)!important;padding:4px 12px 8px}
 html.nxNeu.knNeu .k.knP .pbTipp b{font-weight:500!important}
 html.nxNeu.knNeu .k.knP>.zwei{margin:0!important}
+html.nxNeu.knNeu .k.knP>.zwei{gap:0!important}   /* Kilometerpaket und Kilometer geschenkt als zwei Zeilen (24.11.2026) */
 html.nxNeu.knNeu .k.knP>.zwei .wahl{border:0;border-top:1px solid var(--rg-linie);border-radius:0;background:transparent;min-height:56px;padding:11px 12px}
 html.nxNeu.knNeu .k.knP>.zwei .wahl small{font-size:13px;font-weight:400;color:var(--rg-t2);text-transform:none;letter-spacing:0}
 html.nxNeu.knNeu .k.knP>.zwei .wahl b{font-size:15px;font-weight:500}
@@ -200,6 +202,7 @@ html.nxNeu.knNeu .leiste{background:var(--rg-karte)!important;border-top:1px sol
 html.nxNeu.knNeu .leiste .sum b{font-size:15px;font-weight:500}
 html.nxNeu.knNeu .leiste #sumR b{font-size:22px;font-weight:500;font-variant-numeric:tabular-nums}
 html.nxNeu.knNeu .leiste .sum i{font-size:13px;font-weight:400;color:var(--rg-t2)}
+html.nxNeu.knNeu .leiste #sumR .sumTag{color:var(--rg-text);font-weight:500}   /* Preis pro Tag unter dem Betrag (24.11.2026) */
 html.nxNeu.knNeu #senden .nkWa,html.nxNeu.knNeu #senden .nkKo{min-height:52px;border-radius:14px!important;font-size:15px!important;font-weight:500!important;border:0!important;box-shadow:none!important}
 html.nxNeu.knNeu #senden .nkWa{background:var(--rg-rot)!important;color:#fff!important}
 html.nxNeu.knNeu #senden .nkKo{background:var(--rg-grau-h)!important;color:var(--rg-text)!important}
@@ -314,7 +317,14 @@ html.nxMenueAuf #nxLeiste{z-index:92}
 /* Preis-Block: ein Hinweis-Text für alle Seiten (01.11.2026) */
 (function(){if(window.pbTipp)return;
   const E=n=>Math.round(n).toLocaleString("de-DE")+" €";
-  window.pbTipp=function(el,vorschlag,rab,preis,hand,uebernehmen,genau){if(!el)return;
+  // Preis pro Tag direkt neben dem Preisfeld (24.11.2026, Baran: „neben dem Preis immer, was das pro Tag ist“), ab 2 Tagen
+  function proTag(el,tage,betrag){const gr=el.closest(".pbGr"),inp=gr&&gr.querySelector(".pbF input"),f=inp&&inp.closest(".pbF");if(!f)return;
+    let s=f.querySelector(".pbTag");const t=+tage||0,ok=t>=2&&betrag>0;
+    if(!ok){if(s)s.remove();return}
+    if(!s){s=document.createElement("span");s.className="pbTag";f.appendChild(s)}
+    s.textContent=E(betrag/t)+" pro Tag"}
+  window.pbTipp=function(el,vorschlag,rab,preis,hand,uebernehmen,genau,tage){if(!el)return;
+    {const pg=Math.round(+preis||0),m0=vorschlag>0?(genau!=null?genau:Math.round(vorschlag*(1-Math.max(0,+rab||0)/100))):0;proTag(el,tage,pg>0?pg:m0)}
     if(vorschlag==null||!(vorschlag>0)){el.innerHTML="";return}
     rab=Math.max(0,+rab||0);const mit=genau!=null?genau:Math.round(vorschlag*(1-rab/100));   // genau: einmal am Ende gerundet (05.11.2026)
     let h="Vorschlag aus dem Preisrechner: <b>"+E(vorschlag)+"</b>"+(rab?", mit "+String(rab).replace(".",",")+" % Rabatt <b>"+E(mit)+"</b>":"")+". Was du selbst tippst, bleibt stehen.";
@@ -340,7 +350,8 @@ html.nxMenueAuf #nxLeiste{z-index:92}
       <div class="pbF"><label for="aRab">Rabatt</label><input id="aRab" inputmode="numeric" autocomplete="off" placeholder="0" data-einheit="%"></div>
       <div class="pbTipp" id="aTipp"></div></div></div>
   <div class="k versteckt" id="plK"><div class="lbl">Preise im Angebot</div><div class="plUnter" id="plUnter"></div><div id="plListe"></div></div>
-  <div class="zwei" style="grid-template-columns:1fr"><div class="wahl" id="wPak"><span><small>Kilometerpaket</small><b id="pakT">kein</b></span><em>⌄</em></div></div>
+  <div class="zwei" style="grid-template-columns:1fr"><div class="wahl" id="wPak"><span><small>Kilometerpaket</small><b id="pakT">kein</b></span><em>⌄</em></div>
+    <div class="wahl" id="wGes"><span><small>Kilometer geschenkt</small><b id="gesT">keine</b></span><em>⌄</em></div></div>
   <div class="fuss" id="fuss"></div>
 </main>
 <div class="leiste"><div class="in">
@@ -377,6 +388,10 @@ html.nxMenueAuf #nxLeiste{z-index:92}
   <p class="mxText" id="pakInfo"></p><div class="rad" id="pakListe"></div>
   <div class="feld versteckt" id="pakInd"><div class="zw"><div><label>Kilometer</label><input id="pakKm" type="number" inputmode="numeric" min="0" step="10" data-einheit="km"></div><div><label>Preis</label><input id="pakPr" type="number" inputmode="decimal" min="0" data-einheit="€"></div></div>
     <button class="knopf" id="pakOk" type="button">Fertig</button></div>
+</div>
+<div class="mxFenster" id="fGes" role="dialog" aria-label="Kilometer geschenkt"><div class="mxKopf"><h3>Kilometer geschenkt</h3><button class="mxZu" type="button" aria-label="Schließen">✕</button></div>
+  <p class="mxText">Kostenlos dazu, zum Beispiel bei weiter Anreise. Steht im WhatsApp-Text als Geschenk von uns.</p><div class="rad" id="gesListe"></div>
+  <div class="feld versteckt" id="gesInd"><label>Kilometer</label><input id="gesZahl" type="number" inputmode="numeric" min="0" step="10" data-einheit="km"><button class="knopf" id="gesOk" type="button">Fertig</button></div>
 </div>
 <div class="mxFenster" id="fText" role="dialog" aria-label="Text"><div class="mxKopf"><h3>So kommt es an</h3><button class="mxZu" type="button" aria-label="Schließen">✕</button></div>
   <div id="text"></div><textarea id="textEdit" class="versteckt"></textarea>
@@ -437,7 +452,7 @@ const ueberText=u=>"seit "+kurz(u.bis)+" überfällig"+(u.name?", "+u.name:"")+"
 
 /* ---------- Zustand ---------- */
 const S={von:iso(heute),bis:iso(plus(heute,3)),vonU:"10:00",bisU:"10:00",chip:"d3",autos:[],rab:0,preisHand:null,   // preisHand: von Hand getippte Miete, bleibt stehen
-  pakKm:0,pakPr:null,kmInkl:null,
+  pakKm:0,pakPr:null,kmInkl:null,gesKm:0,   // gesKm: Kilometer geschenkt (24.11.2026)
   kunde:null,   // {name,nummer,anfrage,info}
   werNr:"",werName:"",pakEnt:null,   // angefangen getippt in „Für wen?“ und „Individuell“, noch ohne Fertig (Prüfung 10.11.2026: geht bei ✕, Zurück, Neuladen nicht verloren)
   text:null};   // von Hand geänderter Text
@@ -445,7 +460,7 @@ const S={von:iso(heute),bis:iso(plus(heute,3)),vonU:"10:00",bisU:"10:00",chip:"d
 {let _t=null;Object.defineProperty(S,"text",{enumerable:true,get(){return _t},set(v){const alt=_t;_t=v;if(v==null&&alt!=null&&!window.HAND_AUS&&window.mxRueckBar)mxRueckBar("Von Hand geänderter Text ersetzt",()=>{S.text=alt;zeichne()})}})}
 // Angefangenes Angebot sichern: Neuladen oder wenn iOS die Seite räumt verliert nichts, 48 Stunden lang (04.11.2026)
 const ANG_K="mietixEntwurfAngebot",ANG_BEI="mietixEntwurfAngebotBeiseite";let ANG_GESENDET=null,ANG_WIEDER=false;
-const angBild=()=>JSON.stringify({von:S.von,bis:S.bis,vonU:S.vonU,bisU:S.bisU,chip:S.chip,autos:S.autos,rab:S.rab,preisHand:S.preisHand,preisHandAuto:S.preisHandAuto,pakKm:S.pakKm,pakPr:S.pakPr,kmInkl:S.kmInkl,kunde:S.kunde,text:S.text,werNr:S.werNr,werName:S.werName,pakEnt:S.pakEnt});
+const angBild=()=>JSON.stringify({von:S.von,bis:S.bis,vonU:S.vonU,bisU:S.bisU,chip:S.chip,autos:S.autos,rab:S.rab,preisHand:S.preisHand,preisHandAuto:S.preisHandAuto,pakKm:S.pakKm,pakPr:S.pakPr,kmInkl:S.kmInkl,gesKm:S.gesKm,kunde:S.kunde,text:S.text,werNr:S.werNr,werName:S.werName,pakEnt:S.pakEnt});
 // Nach dem Senden bleibt der Stand stehen (Prüfung 10.11.2026: lädt iOS nach WhatsApp neu, war die Seite leer), als gesendet markiert, bis ein neues Angebot beginnt
 function angMerken(){try{if(!S.autos.length&&!S.kunde&&S.text==null&&!S.werNr&&!S.werName&&!S.pakEnt){localStorage.removeItem(ANG_K);return}const j=angBild();
   localStorage.setItem(ANG_K,JSON.stringify({zeit:Date.now(),s:j,gesendet:j===ANG_GESENDET}))}catch(e){}}
@@ -465,6 +480,8 @@ const t=()=>tage(S.von,S.bis);
 // Getippter Preis gilt für das Auto, für das er getippt wurde, auch wenn ein zweites dazukommt (Prüfung 06.11.2026, Runde 2, Getipptes bleibt)
 const handFuer=n=>S.preisHand!=null&&(S.preisHandAuto?S.preisHandAuto===n:S.autos.length===1);
 const kmInkl=()=>S.kmInkl==null?(D?D.freiKm||150:150)*Math.max(1,t()):S.kmInkl;
+const kmAlle=()=>kmInkl()+(S.pakKm||0)+(S.gesKm||0);   // inklusive + Paket + geschenkt
+const kmF=n=>(+n||0).toLocaleString("de-DE");
 
 /* ---------- Zeitraum ---------- */
 function chip(z){const w=heute.getDay();let v,b;
@@ -498,11 +515,12 @@ function kundeListe(){const q=$("kSuche").value.trim(),qo=q.toLowerCase().replac
   $("kListe").innerHTML=h;
   $("kListe").querySelectorAll("[data-a]").forEach(e=>e.onclick=()=>{werWeg();anfrageNehmen(a[+e.dataset.a]);mxZu()});
   $("kListe").querySelectorAll("[data-m]").forEach(e=>e.onclick=()=>{nachSenden();werWeg();const x=m[+e.dataset.m];S.kunde={name:x.name,nummer:x.tel,anfrage:null,info:"früherer Mieter"+(x.tel?", "+x.tel:"")};S.text=null;mxZu();zeichne()})}
-function nachSenden(){if(ANG_GESENDET===null)return;ANG_GESENDET=null;S.rab=0;S.preisHand=null;S.pakKm=0;S.pakPr=null;S.kmInkl=null}
+function nachSenden(){if(ANG_GESENDET===null)return;ANG_GESENDET=null;S.rab=0;S.preisHand=null;S.pakKm=0;S.pakPr=null;S.kmInkl=null;S.gesKm=0}
 function anfrageNehmen(x){nachSenden();const ab=x.angebot||{};S.kunde={name:x.name||"",nummer:x.nummer||"",anfrage:x.id,info:"Anfrage "+wann(x)+(x.nummer?", "+x.nummer:"")};S.text=null;
   if(x.von&&x.bis&&tage(x.von,x.bis)>0){S.von=x.von;S.bis=x.bis;S.chip=""}S.vonU=x.vonU||ab.vonU||S.vonU;S.bisU=x.bisU||ab.bisU||S.bisU;
   if(ab.rabatt!=null)S.rab=+ab.rabatt||0;if(ab.paketKm){S.pakKm=+ab.paketKm;const pc=D&&D.cars.find(c=>nameV(c)===ab.auto);S.pakPr=ab.paketPreis!=null&&pc&&+ab.paketPreis!==paketPreis(pc,S.pakKm)?+ab.paketPreis:null}
   if(ab.kmInkl!=null&&ab.von===S.von&&ab.bis===S.bis)S.kmInkl=+ab.kmInkl;
+  if(ab.kmGeschenkt!=null)S.gesKm=Math.max(0,+ab.kmGeschenkt||0);
   const w=ab.auto||x.auto,wOk=w&&D&&D.cars.some(c=>nameV(c)===w);if(wOk)S.autos=[w];   // Anfrage ohne Auto lässt gewähltes Auto und getippten Preis stehen (09.11.2026)
   // von Hand abgemachte Miete aus dem letzten Angebot bleibt stehen (01.11.2026)
   if(wOk){const c=S.autos.length===1&&D?D.cars.find(c=>nameV(c)===S.autos[0]):null;S.preisHand=null;
@@ -544,6 +562,16 @@ $("pakPr").addEventListener("input",pakEntMerk);
 $("pakOk").onclick=()=>{S.pakEnt=null;const c=pakAuto(),km=Math.max(0,Math.round(+$("pakKm").value||0)),pr=$("pakPr").value.trim();
   const prG=Math.max(0,Math.round(+pr||0));S.pakKm=km;S.pakPr=km&&pr!==""&&c&&prG!==paketPreis(c,km)?prG:null;S.text=null;mxZu();zeichne()};
 $("wPak").onclick=()=>{pakListe();mxAuf("fPak")};
+// Kilometer geschenkt (24.11.2026, Baran: „Knopf Kilometer geschenkt, kommt automatisch in den WhatsApp-Text“)
+const GES=[0,50,100,150,200,300];
+function gesListe(){$("gesInd").classList.add("versteckt");const ind=S.gesKm&&!GES.includes(S.gesKm);
+  $("gesListe").innerHTML=GES.map(k=>'<div data-g="'+k+'" class="'+(!ind&&S.gesKm===k?"an":"")+'"><span>'+(k?"+"+kmF(k)+" km":"keine")+'</span><i>'+(k?"kostenlos":"")+'</i></div>').join("")+
+    '<div data-g="x" class="'+(ind?"an":"")+'"><span>Individuell …</span><i>'+(ind?"+"+kmF(S.gesKm)+" km":"")+'</i></div>';
+  $("gesListe").querySelectorAll("[data-g]").forEach(e=>e.onclick=()=>{if(e.dataset.g==="x"){$("gesInd").classList.remove("versteckt");$("gesZahl").value=S.gesKm||"";$("gesZahl").focus();$("gesZahl").select();return}
+    S.gesKm=+e.dataset.g;S.text=null;mxZu();zeichne()})}
+$("wGes").onclick=()=>{gesListe();mxAuf("fGes")};
+$("gesOk").onclick=()=>{const v=zahlLesen($("gesZahl").value);if($("gesZahl").value.trim()&&v===null){fehl("Kilometer nicht lesbar. Bitte nur Zahlen eintippen.");return}
+  if(v>5000){fehl("Höchstens 5.000 km geschenkt.");return}S.gesKm=Math.max(0,Math.round(v||0));S.text=null;mxZu();zeichne()};
 $("aPreis").addEventListener("input",()=>{const v=$("aPreis").value.trim(),z=v===""?0:zahlLesen(v);if(z===null){fehl("Preis nicht lesbar. Bitte nur Zahlen eintippen.");return}S.preisHand=v===""?null:Math.round(z);S.preisHandAuto=S.autos.length===1?S.autos[0]:null;S.text=null;zeichne()});
 function rabHoechstens(w){if(+String(w||"").replace(",",".")>90&&window.mxFehler)mxFehler("Rabatt höchstens 90 %. Gerechnet wird mit 90 %.",6000)}   // roter Hinweis statt still zu kappen (05.11.2026)
 $("aRab").addEventListener("input",()=>{if(isNaN(+$("aRab").value.replace(",","."))){fehl("Rabatt nicht lesbar. Bitte nur Zahlen eintippen.");return}rabHoechstens($("aRab").value);S.rab=Math.min(90,Math.max(0,+$("aRab").value.replace(",",".")||0));S.preisHand=null;S.text=null;zeichne()});   // neuer Rabatt rechnet den Preis neu, wie überall
@@ -574,12 +602,16 @@ function text(){const g=gewaehlt();if(!g.length||!D)return"";const d=t(),P=g.map
   // Überfälliges Auto bleibt ohne Rückfrage wählbar, dem Kunden wird aber nicht „frei“ zugesagt (09.11.2026)
   const ueb=P.some(p=>ueberIn(p.name));
   z.push((k&&k.anfrage&&!k.ohneAnfrage?"vielen Dank für Ihre Anfrage. ":"gerne mache ich Ihnen ein Angebot. ")+zr+(ueb?" biete ich Ihnen "+(P.length===1?"den "+P[0].name:"diese Fahrzeuge")+" an.":P.length===1?" ist der "+P[0].name+" frei.":" sind diese Fahrzeuge frei."));z.push("");
+  // Rabatt und geschenkte Kilometer sieht der Kunde ausdrücklich (24.11.2026, Baran)
+  const ges=S.gesKm?"*Dazu schenken wir Ihnen "+kmF(S.gesKm)+" km.* Zusammen sind "+kmF(kmAlle())+" km inklusive.":"";
   if(P.length===1){const p=P[0];z.push("*"+p.name+": "+E(p.preis)+(p.liste>p.preis?" statt "+E(p.liste):"")+"*");
+    if(p.liste>p.preis)z.push("Ihr Rabatt: Sie sparen "+E(p.liste-p.preis)+".");
     z.push("Inklusive "+km.toLocaleString("de-DE")+" km"+(S.pakKm?", dazu +"+S.pakKm.toLocaleString("de-DE")+" km für "+(p.paket?E(p.paket):"0 €, ein Geschenk von uns"):"")+".");
+    if(ges)z.push(ges);
     if(+p.c.kaution>0)z.push("Kaution "+E(+p.c.kaution)+", kommt nach der Rückgabe komplett zurück.")}
   else{P.forEach(p=>{z.push("*"+p.name+": "+E(p.preis)+(p.liste>p.preis?" statt "+E(p.liste):"")+"*");
-      const e=[];if(+p.c.kaution>0)e.push("Kaution "+E(+p.c.kaution));if(S.pakKm)e.push("+"+S.pakKm.toLocaleString("de-DE")+" km für "+E(p.paket));if(e.length)z.push(e.join(", "))});
-    z.push("");z.push("Inklusive "+km.toLocaleString("de-DE")+" km. Die Kaution kommt nach der Rückgabe komplett zurück.")}
+      const e=[];if(p.liste>p.preis)e.push("Sie sparen "+E(p.liste-p.preis));if(+p.c.kaution>0)e.push("Kaution "+E(+p.c.kaution));if(S.pakKm)e.push("+"+S.pakKm.toLocaleString("de-DE")+" km für "+E(p.paket));if(e.length)z.push(e.join(", "))});
+    z.push("");z.push("Inklusive "+km.toLocaleString("de-DE")+" km. Die Kaution kommt nach der Rückgabe komplett zurück.");if(ges)z.push(ges)}
   if(d>1){z.push("");z.push("Der Preis gilt für den kompletten Zeitraum am Stück.")}
   z.push("");z.push(P.length===1?"Soll ich den Wagen für Sie reservieren? Geben Sie mir einfach kurz Bescheid.":"Soll ich Ihnen eines davon reservieren? Sagen Sie mir einfach, welches Ihnen gefällt.");
   const tx=z.join("\n");return tx.charAt(0).toUpperCase()+tx.slice(1)}
@@ -592,25 +624,27 @@ function zeichne(){angMerken();laden();$("angWieder").classList.toggle("versteck
   $("zeitZ").innerHTML='<span class="buOk">✓</span><span class="t"><b>'+esc(kurz(S.von)+" "+(S.vonU||"10:00")+" bis "+kurz(S.bis)+" "+(S.bisU||"10:00"))+'</b><i>'+tz(d)+'</i></span><span class="buPf">›</span>';
   $("werName").textContent=k?(k.name||"ohne Namen"):"Ohne Kunde";$("werInfo").textContent=k?(k.info||"")+(kundeGebucht(k)&&!/schon eine Buchung/.test(k.info||"")?", hat schon eine Buchung":""):"Antippen: Anfrage, früherer Mieter oder Nummer";
   $("pakT").textContent=S.pakKm?"+"+S.pakKm.toLocaleString("de-DE")+" km":"kein";
+  $("gesT").textContent=S.gesKm?"+"+kmF(S.gesKm)+" km":"keine";
   autosZeichnen();const g=gewaehlt(),P=g.map(posten);
   // Zeile Auto wie bei Neue Buchung: rotes X „Auto wählen *“, gewählt grüner Haken mit Preis für den Zeitraum
-  $("autoZ").innerHTML=P.length?'<span class="buOk">✓</span><span class="t"><b>'+esc(P.map(p=>p.name).join(", "))+'</b><i>'+(P.length===1?E(P[0].preis)+" für "+tz(d):P.length+" Autos zur Auswahl im Angebot")+'</i></span><span class="buPf">›</span>':'<span class="buNein">✕</span><span class="t"><b class="buLeerT">Auto wählen <em>*</em></b><i>'+esc($("autoLbl").textContent.replace(/^Auto antippen, /,""))+'</i></span><span class="buPf">›</span>';
+  $("autoZ").innerHTML=P.length?'<span class="buOk">✓</span><span class="t"><b>'+esc(P.map(p=>p.name).join(", "))+'</b><i>'+(P.length===1?E(P[0].preis)+" für "+tz(d)+(d>1?", "+E(P[0].preis/d)+" pro Tag":""):P.length+" Autos zur Auswahl im Angebot")+'</i></span><span class="buPf">›</span>':'<span class="buNein">✕</span><span class="t"><b class="buLeerT">Auto wählen <em>*</em></b><i>'+esc($("autoLbl").textContent.replace(/^Auto antippen, /,""))+'</i></span><span class="buPf">›</span>';
   // Preis-Block (01.11.2026): Preis nur mit genau einem Auto, sonst steht er je Auto in der Liste
   {const pi=$("aPreis"),c1=g.length===1?g[0]:null,vor=c1?Math.round(miete(c1,wt(S.von),d)):null;
    pi.disabled=!c1;pi.placeholder=g.length>1?"je Auto, siehe unten":c1?"":"erst Auto antippen";
    if(document.activeElement!==pi)pi.value=c1?String(P[0].preis):"";
    if(document.activeElement!==$("kmInkl"))$("kmInkl").value=kmInkl();
    if(document.activeElement!==$("aRab"))$("aRab").value=S.rab||"";
-   pbTipp($("aTipp"),vor,S.rab,c1?P[0].preis:0,!!c1&&handFuer(nameV(c1)),()=>{S.preisHand=null;S.text=null;zeichne()})}
+   pbTipp($("aTipp"),vor,S.rab,c1?P[0].preis:0,!!c1&&handFuer(nameV(c1)),()=>{S.preisHand=null;S.text=null;zeichne()},null,d)}   // d: Preis pro Tag neben dem Preis (24.11.2026)
   $("plK").classList.toggle("versteckt",P.length<2);
   if(!P.length){$("sumL").innerHTML="<i>"+(D?"Erst ein Auto antippen":"Preise werden geladen …")+"</i>";$("sumR").innerHTML="";$("senden").classList.add("aus");return}
   const km=kmInkl();
   {const viele=P.length>1;$("plK").classList.toggle("versteckt",!viele);   // Preise im Angebot (12.11.2026)
-   if(viele){const kmG=(km+(S.pakKm||0)).toLocaleString("de-DE");
+   if(viele){const kmG=kmF(kmAlle());
     $("plUnter").textContent=kurz(S.von)+" bis "+kurz(S.bis)+", "+tz(d)+(S.rab?", mit "+S.rab+" % Rabatt":"");
     $("plListe").innerHTML=P.map(p=>{const statt=p.liste+p.paket;return '<div class="plZ"><span><b>'+esc(p.name)+'</b><i>inklusive '+kmG+' km</i></span><span class="plR"><b>'+E(p.summe)+(statt>p.summe?' <span>statt <s>'+E(statt)+'</s></span>':"")+'</b><i>'+E(Math.round(p.summe/Math.max(1,d)))+' pro Tag</i></span></div>'}).join("")}}
   $("sumL").innerHTML="<b>"+esc(P.length===1?P[0].name:P.length+" Autos zur Auswahl")+"</b><i>"+esc(kurz(S.von)+" "+uhr(S.vonU)+" bis "+kurz(S.bis)+" "+uhr(S.bisU)+", "+tz(d))+"</i>";
-  $("sumR").innerHTML="<b>"+(P.length===1?"":"ab ")+E(P.length===1?P[0].summe:Math.min(...P.map(p=>p.summe)))+"</b><i>inklusive "+(km+(S.pakKm||0)).toLocaleString("de-DE")+" km</i>";
+  {const b=P.length===1?P[0].summe:Math.min(...P.map(p=>p.summe));   // Preis pro Tag immer neben dem Preis (24.11.2026, Baran)
+   $("sumR").innerHTML="<b>"+(P.length===1?"":"ab ")+E(b)+"</b>"+(d>1?'<i class="sumTag">'+(P.length===1?"":"ab ")+E(b/d)+" pro Tag</i>":"")+"<i>inklusive "+kmF(kmAlle())+" km</i>"}
   $("senden").classList.remove("aus");
   $("fuss").innerHTML="Belegt zählen Mietverträge, gebuchte Anfragen und Sperren. Preisstand: "+esc(D.stand?D.stand.split("-").reverse().join("."):"")}
 
@@ -622,7 +656,7 @@ function merken(){const g=gewaehlt(),k=S.kunde;if(!g.length||!k||!(k.name||k.num
   if(!x){x={id:String(Date.now())+Math.random().toString(36).slice(2,6),tag:iso(j),uhr:String(j.getHours()).padStart(2,"0")+":"+String(j.getMinutes()).padStart(2,"0"),
     name:k.name||"",alter:"",ort:"",nummer:k.nummer||"",notiz:"Angebot",status:"angebot"};l.push(x)}
   const km=kmInkl(),ang={auto:p.name,von:S.von,bis:S.bis,vonU:S.vonU,bisU:S.bisU,preis:p.summe,miete:p.preis,liste:p.liste,rabatt:S.rab,kmInkl:km,kmExtra:S.pakKm||0,
-    paketKm:S.pakKm||0,paketPreis:S.pakKm?p.paket:0,freikm:km+(S.pakKm||0),autos:P.map(q=>({auto:q.name,preis:q.preis,paket:q.paket})),am:j.toISOString()};
+    paketKm:S.pakKm||0,paketPreis:S.pakKm?p.paket:0,kmGeschenkt:S.gesKm||0,freikm:km+(S.pakKm||0)+(S.gesKm||0),autos:P.map(q=>({auto:q.name,preis:q.preis,paket:q.paket})),am:j.toISOString()};
   Object.assign(x,{auto:p.name,von:S.von,bis:S.bis,vonU:S.vonU,bisU:S.bisU,angebot:ang});if(k.name&&!x.name)x.name=k.name;if(k.nummer&&!x.nummer)x.nummer=k.nummer;
   if(x.status==="offen"||!x.status)x.status="angebot";delete x.nachgefasst;
   schreib("mietixAnfragen",l);if(!S.kunde.anfrage)S.kunde.ohneAnfrage=true;S.kunde.anfrage=x.id;S.kunde.info="Anfrage, Angebot gespeichert"+(x.nummer?", "+x.nummer:"");ANG_GESENDET=angBild();ANG_WIEDER=false;if(hatBuchung){S.kunde.info="Hat schon eine Buchung, Angebot als neue Anfrage gespeichert";meld("Hat schon eine Buchung, Angebot steht als neue Anfrage")}}
@@ -662,7 +696,7 @@ $("mBild").onclick=()=>{const g=gewaehlt();if(g.length>1){fehl("Bild nur mit ein
   if(proz>0){F(46,700);x.fillStyle="#C4161C";x.fillText(proz+" % RABATT",B/2,y);F(40,600);x.fillStyle=LEISE;const alt="statt "+E(p.liste);x.fillText(alt,B/2,y+72);
     const aw=x.measureText(alt).width,zb=x.measureText("statt ").width;x.strokeStyle=LEISE;x.lineWidth=3;x.beginPath();x.moveTo(B/2-aw/2+zb-2,y+58);x.lineTo(B/2+aw/2+2,y+58);x.stroke();y+=140}else y+=40;
   F(140,800);x.fillStyle=HELL;x.fillText(E(p.preis),B/2,y+90);F(34,500);x.fillStyle=LEISE;x.fillText("für den kompletten Zeitraum",B/2,y+146);y+=230;
-  [["Kilometer",kmInkl().toLocaleString("de-DE")+" km inklusive"]].concat(S.pakKm?[["Kilometerpaket","+"+S.pakKm.toLocaleString("de-DE")+" km, "+E(p.paket)]]:[],[["Kaution",+p.c.kaution>0?E(+p.c.kaution)+", kommt zurück":"auf Anfrage"]]).forEach(([a,b])=>{
+  [["Kilometer",kmInkl().toLocaleString("de-DE")+" km inklusive"]].concat(S.pakKm?[["Kilometerpaket","+"+S.pakKm.toLocaleString("de-DE")+" km, "+E(p.paket)]]:[],S.gesKm?[["Geschenkt","+"+kmF(S.gesKm)+" km kostenlos"]]:[],[["Kaution",+p.c.kaution>0?E(+p.c.kaution)+", kommt zurück":"auf Anfrage"]]).forEach(([a,b])=>{
     x.textAlign="left";x.fillStyle="rgba(244,241,236,.14)";x.fillRect(96,y-34,B-192,1);F(30,600);x.fillStyle=LEISE;x.fillText(a.toUpperCase(),96,y+10);
     x.textAlign="right";F(34,700);x.fillStyle=HELL;x.fillText(b,B-96,y+10);y+=76});
   x.textAlign="center";F(30,500);x.fillStyle=LEISE;x.fillText(d>1?"Preis gilt nur für den kompletten Zeitraum am Stück":"Preis gilt für den genannten Tag",B/2,H-92);
