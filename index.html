@@ -2154,7 +2154,9 @@ function alle(){
     const kautNochDa=!!(z.kaut&&z.kaut.am&&!v.kautionRueck);   // Kaution liegt noch bei uns und ist nicht abgerechnet: wie im Mietvertrag noch keine Schuld (09.11.2026)
     const nachOffen=kautNochDa||(eBz&&eBz.art==="Kaution"&&kr.verrechnet)?0:Math.max(0,Math.round(eS-(eBz?(eBz.betrag!=null?zahl(eBz.betrag):eS):kr.verrechnet?zahl(kr.einbehalt):0)));
     // Teilzahlung (10.11.2026): geht zuerst von Miete und Verlängerung ab, was übrig ist von der Nachzahlung
-    const mOff=(!rest.am?zahl(rest.betrag)||0:0)+(v.verlaengerungen||[]).reduce((q,y)=>q+(!y.bezahlt?+y.aufpreis||0:y.gezahlt!=null?Math.max(0,(+y.aufpreis||0)-y.gezahlt):0),0),tz=(v.teilzahlungen||[]).filter(t=>t&&!t.verrechnet).reduce((q,t)=>q+(+t.betrag||0),0);
+    // W9 (02.12.2026): wie die Mappe: nie bezahlte Anzahlung (Prüfer G5) zählt mit, „Kaution reichte nicht“ deckt einen Teil der Miete (kautTeilDeckt)
+    const anz=z.anz||{},anzO=!/^\d{4}-\d\d-\d\d$/.test(String(anz.am||""))?Math.max(0,Math.round(zahl(anz.betrag)||0)):0,teilDeckt=kr.teil?Math.max(0,Math.round(zahl(kr.einbehalt)||0)-(ea.summe>0&&!eBz?Math.round(eS):0)):0;
+    const mOff=Math.max(0,anzO-teilDeckt+(!rest.am?zahl(rest.betrag)||0:0)+(v.verlaengerungen||[]).reduce((q,y)=>q+(!y.bezahlt?+y.aufpreis||0:y.gezahlt!=null?Math.max(0,(+y.aufpreis||0)-y.gezahlt):0),0)),tz=(v.teilzahlungen||[]).filter(t=>t&&!t.verrechnet).reduce((q,t)=>q+(+t.betrag||0),0);
     e.vertraege.push({nr:v.nr,auto:v.auto||"",von:v.vonD||"",bis:v.bisD||"",preis:zahl(v.gesamt||v.preis1),status:v.status||"",
       mieteOffen:!!(v.vonD&&v.vonD<h&&mOff-tz>0),nachOffen:Math.max(0,nachOffen-Math.max(0,tz-mOff))})});   // wie offenBetrag im Mietvertrag (05.11.2026)   // wie offenBetrag im Mietvertrag (05.11.2026)
   A.forEach(a=>{if(!a||!a.name)return;const e=hol(a.name,"anfrage");if(!e)return;
@@ -2959,6 +2961,9 @@ function setzen(b,ziel){
   if(b.nr){const l=lies("mietixVorgaenge",[])||[],v=l.find(x=>x&&x.nr===b.nr);if(!v||v.ueb||v.unterschrift||v.status==="zurück")return;const alt=v.auto;
     const F=lies("mietixFahrzeuge",{})||{},A=lies("mietixAutos",{})||{},dat=(F[ziel]&&!F[ziel]._weg&&F[ziel])||(A[ziel]&&!A[ziel]._weg&&A[ziel])||{};
     v.auto=ziel;if("kz" in v||dat.kz)v.kz=dat.kz||"";if("fin" in v||dat.fin)v.fin=dat.fin||"";if("km" in v||dat.km!=null)v.km=kmText(dat.km);   // vorbelegter Stand des neuen Autos (abgestimmt mit Buchungen)
+    // W7 (02.12.2026): Preis je Mehrkilometer zieht mit wie in der Mappe, solange er noch der des alten Autos (oder leer) ist; Abgemachtes bleibt
+    try{const P=n=>typeof D!=="undefined"&&D&&D.cars?D.cars.find(x=>(x.anzeige||x.n)===n):null,pa=P(alt)||{},pn=P(ziel)||{},zz=x=>{const n=Number(String(x==null?"":x).replace(/\./g,"").replace(",","."));return String(x==null?"":x).trim()&&isFinite(n)?n:null};
+      if(pn.kmPreis&&(!String(v.mehrkm||"").trim()||(pa.kmPreis&&zz(v.mehrkm)===+pa.kmPreis))&&zz(v.mehrkm)!==+pn.kmPreis){const k=+pn.kmPreis,g=Math.abs(k-Math.round(k))<0.005;v.mehrkm=(g?Math.round(k):k).toLocaleString("de-DE",g?{maximumFractionDigits:0}:{minimumFractionDigits:2,maximumFractionDigits:2})}}catch(e){}
     v.verlauf=(Array.isArray(v.verlauf)?v.verlauf:[]).concat(eintrag(alt,ziel));
     if(!schreib("mietixVorgaenge",l))return
     // Kleinlücke S4 (02.12.2026): die Anfrage zu diesem Mietvertrag zieht mit (Anfragen-Buch zeigt dasselbe Auto)
