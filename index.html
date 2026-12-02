@@ -681,7 +681,7 @@ html.nxMenueAuf #nxLeiste{z-index:92}
 
 
 <script>
-const D={"weekdays": ["Montag", "Dienstag", "Mittwoch", "Donnerstag", "Freitag", "Samstag", "Sonntag"], "faktor": [1.0, 1.0, 1.0, 1.175, 1.35, 1.35, 1.35], "mind": [1, 1, 1, 1, 1, 1, 1], "days": 30, "rabatt": [0.0, 0.12, 0.17, 0.18, 0.18, 0.18, 0.2, 0.2, 0.2, 0.22, 0.22, 0.22, 0.22, 0.25, 0.25, 0.25, 0.25, 0.25, 0.25, 0.25, 0.25, 0.25, 0.25, 0.25, 0.25, 0.25, 0.25, 0.25, 0.25, 0.25], "freiKm": 150, "cars": [{"n": "Audi RS Q8", "gp": 349.0, "kaution": 1950, "frSa": 450}, {"n": "Audi RS 5 ABT", "gp": 249.0, "kaution": 1450, "frSa": 349}, {"n": "Audi RS 3 Limousine", "gp": 199.0, "kaution": 1450, "frSa": 249}, {"n": "VW Golf 8 GTI Clubsport", "gp": 149.0, "kaution": 1000, "frSa": 199}, {"n": "Audi RS 6", "gp": 349.0, "kaution": 1950, "frSa": 450}, {"n": "Mercedes GLC 63 S AMG", "gp": 269.0, "kaution": 1450, "frSa": 349}, {"n": "Mercedes C 63 S AMG", "gp": 289.0, "kaution": 1450, "frSa": 349}, {"n": "Audi R8 performance", "gp": 399.0, "kaution": 2500, "frSa": 499}, {"n": "VW Golf 8 2.0 Diesel", "gp": 99.0, "kaution": 1000, "frSa": 129}, {"n": "Mercedes-Benz S580L AMG Chauffeur-Paket", "gp": 349.0, "kaution": 1950, "frSa": 450}, {"n": "BMW M 850i", "gp": 249.0, "kaution": 1450, "frSa": 349}], "url": "", "stand": "2026-11-05"};
+const D={"weekdays": ["Montag", "Dienstag", "Mittwoch", "Donnerstag", "Freitag", "Samstag", "Sonntag"], "faktor": [1.0, 1.0, 1.0, 1.175, 1.35, 1.35, 1.35], "mind": [1, 1, 1, 1, 1, 1, 1], "days": 30, "rabatt": [0.0, 0.12, 0.17, 0.18, 0.18, 0.18, 0.2, 0.2, 0.2, 0.22, 0.22, 0.22, 0.22, 0.25, 0.25, 0.25, 0.25, 0.25, 0.25, 0.25, 0.25, 0.25, 0.25, 0.25, 0.25, 0.25, 0.25, 0.25, 0.25, 0.25], "freiKm": 150, "cars": [{"n": "Audi RS Q8", "gp": 349.0, "kaution": 1950, "frSa": 450, "kmPreis": 2.49}, {"n": "Audi RS 5 ABT", "gp": 249.0, "kaution": 1450, "frSa": 349, "kmPreis": 2.29}, {"n": "Audi RS 3 Limousine", "gp": 199.0, "kaution": 1450, "frSa": 249, "kmPreis": 1.99}, {"n": "VW Golf 8 GTI Clubsport", "gp": 149.0, "kaution": 1000, "frSa": 199, "kmPreis": 1.79}, {"n": "Audi RS 6", "gp": 349.0, "kaution": 1950, "frSa": 450, "kmPreis": 2.49}, {"n": "Mercedes GLC 63 S AMG", "gp": 269.0, "kaution": 1450, "frSa": 349, "kmPreis": 2.29}, {"n": "Mercedes C 63 S AMG", "gp": 289.0, "kaution": 1450, "frSa": 349, "kmPreis": 2.29}, {"n": "Audi R8 performance", "gp": 399.0, "kaution": 2500, "frSa": 499, "kmPreis": 2.99}, {"n": "VW Golf 8 2.0 Diesel", "gp": 99.0, "kaution": 1000, "frSa": 129, "kmPreis": 0.89}, {"n": "Mercedes-Benz S580L AMG Chauffeur-Paket", "gp": 349.0, "kaution": 1950, "frSa": 450, "kmPreis": 2.49}, {"n": "BMW M 850i", "gp": 249.0, "kaution": 1450, "frSa": 349, "kmPreis": 2.29}], "url": "", "stand": "2026-11-05"};
 let BUCHUNGEN=[];
 const lies=(k,d)=>{try{return JSON.parse(localStorage.getItem(k)||"")||d}catch(e){return d}};
 const schreib=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}};   // false: nicht gespeichert, roter Hinweis kommt aus stil/schutz.py
@@ -1165,7 +1165,7 @@ function __uebernehmen(p){
   D.weekdays=p.weekdays; D.faktor=p.faktor; D.mind=p.mind; D.days=p.days;
   D.rabatt=p.rabatt; D.freiKm=p.freiKm;
   D.kmStufen=p.kmStufen||[50,100,150,200,300];
-  D.cars=p.cars.map(function(c){return {n:c.anzeige,gp:c.gp,kaution:c.kaution,frSa:c.frSa,km:c.km||[]};});
+  D.cars=p.cars.map(function(c){return {n:c.anzeige,gp:c.gp,kaution:c.kaution,frSa:c.frSa,km:c.km||[],kmPreis:c.kmPreis};});
 }
 
 /* --- Gemeinsame Preisdatei: eine Aenderung wirkt in allen Werkzeugen --- */
@@ -2940,6 +2940,12 @@ function bewege(x,y){if(!zug)return;zug.geist.style.transform="translate("+Math.
   zug.ziel=auto&&auto!==zug.b.fahrzeug?auto:null;zug.zielTr=zug.ziel?tr:null;if(zug.zielTr)tr.classList.add("knZiel")}
 function fallen(){const z=zug;ende();sperrKlick=performance.now();if(z&&z.ziel)setTimeout(()=>{try{frage(z.b,z.ziel)}catch(e){}},0)}
 const tagUhr=(t,u)=>wtKurz(ausISO(t))+" "+kurzD(ausISO(t))+" "+String(u||"10:00").slice(0,5);
+// W7 (02.12.2026): Preis je Mehrkilometer zieht mit wie in der Mappe, solange er noch der des alten Autos (oder leer) ist; Abgemachtes bleibt.
+// Eine Rechnung für das Blatt, das Speichern und den Verlauf. null = bleibt, wie er ist.
+function kmWechsel(v,alt,ziel){try{const P=n=>D.cars.find(x=>(x.anzeige||x.n)===n)||{},zz=x=>{const t=String(x==null?"":x).trim(),n=Number(t.replace(/\./g,"").replace(",","."));return t&&isFinite(n)?n:null},
+    f=k=>{const g=Math.abs(k-Math.round(k))<0.005;return (g?Math.round(k):k).toLocaleString("de-DE",g?{maximumFractionDigits:0}:{minimumFractionDigits:2,maximumFractionDigits:2})},
+    pa=+P(alt).kmPreis||0,pn=+P(ziel).kmPreis||0,jetzt=zz(v.mehrkm);if(!pn||jetzt===pn||(jetzt!==null&&(!pa||jetzt!==pa)))return null;
+    return{neu:f(pn),text:"Preis je Mehrkilometer: "+(jetzt===null?"leer":f(jetzt)+" €")+" → "+f(pn)+" €"}}catch(e){return null}}
 function frage(b,ziel){
   const v=b.nr?(lies("mietixVorgaenge",[])||[]).find(x=>x&&x.nr===b.nr):null,a=b.aid?(lies("mietixAnfragen",[])||[]).find(x=>x&&x.id===b.aid):null;if(!v&&!a)return;
   const bis=b.bisPlan||b.bis,bu=b.bisUPlan||b.bisU;
@@ -2950,7 +2956,8 @@ function frage(b,ziel){
   if(v&&v.ueb)return blatt("Umsetzen nicht möglich",kopf+"<br><br>Das Auto ist schon übergeben, die Miete läuft. Umsetzen geht nur vor der Übergabe. Für einen Tausch während der Miete die Rückgabe eintragen und einen neuen Mietvertrag anlegen.",[]);
   const bel=belegtZeit(ziel,ZEIT(b.von,b.vonU),ZEIT(bis,bu)).filter(x=>String(x.id)!==String(b.id));
   const wort=bel.some(x=>x.notiz==="Sperre")?"gesperrt":"belegt",wer=bel.map(x=>e2(x.kunde||(x.notiz==="Sperre"?"Sperre":"belegt"))+", "+kurzD(ausISO(x.von))+" bis "+kurzD(ausISO(x.bisPlan||x.bis))).join("; ");
-  const unter=kopf+"<br><br>Datum, Preis, Kunde und Zahlungen bleiben gleich."
+  const kmW=v?kmWechsel(v,v.auto,ziel):null;
+  const unter=kopf+"<br><br>"+(kmW?"Datum, Mietpreis, Kunde und Zahlungen bleiben gleich.<br>"+e2(kmW.text):"Datum, Preis, Kunde und Zahlungen bleiben gleich.")
     +(bel.length?'<span class="knWarn">Achtung: '+e2(kurz(ziel))+" ist in dieser Zeit schon "+wort+" ("+wer+"). Danach ist das Auto doppelt verplant.</span>":"");
   blatt("Buchung umsetzen?",unter,[{t:"Ja, umsetzen",voll:true,f:()=>{if(!bel.length){setzen(b,ziel);return}
       setTimeout(()=>blatt("Wirklich umsetzen?",kopf+'<span class="knWarn">'+e2(kurz(ziel))+" ist in dieser Zeit schon "+wort+". Trotzdem umsetzen?</span>",
@@ -2961,9 +2968,7 @@ function setzen(b,ziel){
   if(b.nr){const l=lies("mietixVorgaenge",[])||[],v=l.find(x=>x&&x.nr===b.nr);if(!v||v.ueb||v.unterschrift||v.status==="zurück")return;const alt=v.auto;
     const F=lies("mietixFahrzeuge",{})||{},A=lies("mietixAutos",{})||{},dat=(F[ziel]&&!F[ziel]._weg&&F[ziel])||(A[ziel]&&!A[ziel]._weg&&A[ziel])||{};
     v.auto=ziel;if("kz" in v||dat.kz)v.kz=dat.kz||"";if("fin" in v||dat.fin)v.fin=dat.fin||"";if("km" in v||dat.km!=null)v.km=kmText(dat.km);   // vorbelegter Stand des neuen Autos (abgestimmt mit Buchungen)
-    // W7 (02.12.2026): Preis je Mehrkilometer zieht mit wie in der Mappe, solange er noch der des alten Autos (oder leer) ist; Abgemachtes bleibt
-    try{const P=n=>typeof D!=="undefined"&&D&&D.cars?D.cars.find(x=>(x.anzeige||x.n)===n):null,pa=P(alt)||{},pn=P(ziel)||{},zz=x=>{const n=Number(String(x==null?"":x).replace(/\./g,"").replace(",","."));return String(x==null?"":x).trim()&&isFinite(n)?n:null};
-      if(pn.kmPreis&&(!String(v.mehrkm||"").trim()||(pa.kmPreis&&zz(v.mehrkm)===+pa.kmPreis))&&zz(v.mehrkm)!==+pn.kmPreis){const k=+pn.kmPreis,g=Math.abs(k-Math.round(k))<0.005;v.mehrkm=(g?Math.round(k):k).toLocaleString("de-DE",g?{maximumFractionDigits:0}:{minimumFractionDigits:2,maximumFractionDigits:2})}}catch(e){}
+    const kmW=kmWechsel(v,alt,ziel);if(kmW){v.mehrkm=kmW.neu;v.verlauf=(Array.isArray(v.verlauf)?v.verlauf:[]).concat({am:new Date().toISOString(),was:kmW.text})}   // W7: im Verlauf vor dem Fahrzeug-Eintrag
     v.verlauf=(Array.isArray(v.verlauf)?v.verlauf:[]).concat(eintrag(alt,ziel));
     if(!schreib("mietixVorgaenge",l))return
     // Kleinlücke S4 (02.12.2026): die Anfrage zu diesem Mietvertrag zieht mit (Anfragen-Buch zeigt dasselbe Auto)
