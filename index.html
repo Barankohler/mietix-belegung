@@ -856,7 +856,7 @@ function zeichne(){
     const p=roh===null?null:roh*(1-nach)+kmZusatz(c,t);
     const knapp=amTag.map(b=>b.bis===von?"frei ab "+uhr(b.bisU)+", "+vorname(b.kunde)+" bringt um "+uhr(b.bisU)+" zurück":"bis "+uhr(b.vonU)+", dann holt "+vorname(b.kunde)+" ab").join(". ");
     const info=treffer.length
-      ? [treffer.some(b=>b.notiz!=="Sperre")?"belegt: "+treffer.filter(b=>b.notiz!=="Sperre").map(b=>(b.kunde?esc(b.kunde)+", ":"")+kurzD(ausISO(b.von))+" "+uhr(b.vonU)+(b.ueber?", seit "+kurzD(ausISO(b.bisPlan))+" überfällig":" bis "+kurzD(ausISO(b.bis))+" "+uhr(b.bisU))).join("; "):""].concat(treffer.filter(b=>b.notiz==="Sperre").map(b=>"selbst gesperrt bis "+kurzD(ausISO(b.bis))+(b.kunde?": "+esc(b.kunde):""))).filter(Boolean).join("; ")
+      ? [treffer.some(b=>b.notiz!=="Sperre")?"belegt: "+treffer.filter(b=>b.notiz!=="Sperre").map(b=>(b.kunde?esc(b.kunde)+", ":"")+kurzD(ausISO(b.von))+" "+uhr(b.vonU)+(b.ueber?", seit "+kurzD(ausISO(b.bisPlan))+" überfällig":" bis "+kurzD(ausISO(b.bis))+" "+uhr(b.bisU))).join("; "):""].concat(treffer.filter(b=>b.notiz==="Sperre").map(b=>"selbst gesperrt bis "+kurzD(ausISO(((v,b)=>{const t=String(b),z=t.slice(11,16);if(z&&z!=="00:00")return t.slice(0,10);const d=new Date(t.slice(0,10)+"T12:00");if(isNaN(d))return b;d.setDate(d.getDate()-1);const s=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"),v0=String(v||"").slice(0,10);return v0&&s<v0?v0:s})(b.von,b.bis)))+(b.kunde?": "+esc(b.kunde):""))).filter(Boolean).join("; ")
       : (p===null?"Mindestmietdauer beachten":EUR.format(p)+" für den Zeitraum")+(knapp?". "+knapp:"");
     return '<div class="zeile'+(treffer.length?"":" waehlbar")+(drin?" drin":"")
       +'" data-auto="'+c.n+'"><span><span class="name">'+c.n+'</span>'
@@ -1058,7 +1058,7 @@ function zelle(auto,t,bid,nurMiete){const d=ausISO(t);let b=bid?BUCHUNGEN.find(x
     if(!mitte&&a&&!r&&verl){bisUhr=a.vonU||"10:00";b=null}
     else if(!mitte&&r&&stunden(r.bisU)<22){abUhr=r.bisU||"10:00";rueck=r;b=null}}
   const A="https://barankohler.github.io/";
-  if(b&&b.notiz==="Sperre"){blatt(esc(auto)+" selbst gesperrt bis "+kurzD(ausISO(b.bis))+(b.kunde?": "+esc(b.kunde):""),"Vom "+lang(ausISO(b.von))+" bis "+lang(ausISO(b.bis)),[
+  if(b&&b.notiz==="Sperre"){blatt(esc(auto)+" selbst gesperrt bis "+kurzD(ausISO(((v,b)=>{const t=String(b),z=t.slice(11,16);if(z&&z!=="00:00")return t.slice(0,10);const d=new Date(t.slice(0,10)+"T12:00");if(isNaN(d))return b;d.setDate(d.getDate()-1);const s=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"),v0=String(v||"").slice(0,10);return v0&&s<v0?v0:s})(b.von,b.bis)))+(b.kunde?": "+esc(b.kunde):""),"Vom "+lang(ausISO(b.von))+" bis "+lang(ausISO(((v,b)=>{const t=String(b),z=t.slice(11,16);if(z&&z!=="00:00")return t.slice(0,10);const d=new Date(t.slice(0,10)+"T12:00");if(isNaN(d))return b;d.setDate(d.getDate()-1);const s=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"),v0=String(v||"").slice(0,10);return v0&&s<v0?v0:s})(b.von,b.bis))),[
       {t:"Sperre aufheben",voll:true,f:()=>loeschen(b.id)}]);return}
   if(b){const bb=b.bisPlan||b.bis,bu=b.bisUPlan||b.bisU,tg=tage(b.von,bb);
     // Überfällig: Hinweis und Rückfrage, gesperrt wird nichts (Baran 05.11.2026, Prüfung 06.11.2026 Runde 2), nur wenn sonst nichts den Tag belegt
@@ -2776,7 +2776,7 @@ try{
     T.querySelectorAll("td b[data-bid]").forEach(el=>{const b=buchung(el.dataset.bid);if(!b)return;
       const l=parseFloat(el.style.getPropertyValue("--l"))||1,platz=Math.max(44,l*TAGB)-16,sp=b.notiz==="Sperre",nm=String(b.kunde||"").trim(),passt=t=>breite(t,500,fam)<=platz;
       let wahl=null,aus=null;
-      if(sp)wahl=["selbst gesperrt bis "+datumJ(b.bis)+(nm?": "+nm:""),nm||"selbst gesperrt","gesperrt"].find(passt)||"gesperrt";
+      if(sp)wahl=["selbst gesperrt bis "+datumJ(((v,b)=>{const t=String(b),z=t.slice(11,16);if(z&&z!=="00:00")return t.slice(0,10);const d=new Date(t.slice(0,10)+"T12:00");if(isNaN(d))return b;d.setDate(d.getDate()-1);const s=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"),v0=String(v||"").slice(0,10);return v0&&s<v0?v0:s})(b.von,b.bis))+(nm?": "+nm:""),nm||"selbst gesperrt","gesperrt"].find(passt)||"gesperrt";
       else{const p0=nm.split(/\s+/),n0=!nm?"belegt":p0.length>2?p0[0]+" "+p0[p0.length-1]:nm;let zus="";
         if(b.ueber){const bp=b.bisPlan,dt=Math.round((ausISO(nachISO(heute))-ausISO(bp))/864e5);zus=", seit "+(dt<7?wtKurz(ausISO(bp))+" "+uz(b.bisUPlan):kurzD(ausISO(bp)))+" überfällig"}
         else if(!b.vorbei&&l>=5)zus=", bis "+tagNr(b.bis)+" "+uz(b.bisU);
@@ -2957,7 +2957,7 @@ function frage(b,ziel){
     [{t:"Mietvertrag "+e2(b.nr)+" öffnen",voll:true,href:"https://barankohler.github.io/mietix-vertrag/?nr="+encodeURIComponent(b.nr)+"&zeige=mappe"}]);   // gleiche Regel wie „Fahrzeug ändern“ in Buchungen
   if(v&&v.ueb)return blatt("Umsetzen nicht möglich",kopf+"<br><br>Das Auto ist schon übergeben, die Miete läuft. Umsetzen geht nur vor der Übergabe. Für einen Tausch während der Miete die Rückgabe eintragen und einen neuen Mietvertrag anlegen.",[]);
   const bel=belegtZeit(ziel,ZEIT(b.von,b.vonU),ZEIT(bis,bu)).filter(x=>String(x.id)!==String(b.id));
-  const wort=bel.some(x=>x.notiz==="Sperre")?"gesperrt":"belegt",wer=bel.map(x=>e2(x.kunde||(x.notiz==="Sperre"?"Sperre":"belegt"))+", "+kurzD(ausISO(x.von))+" bis "+kurzD(ausISO(x.bisPlan||x.bis))).join("; ");
+  const wort=bel.some(x=>x.notiz==="Sperre")?"gesperrt":"belegt",wer=bel.map(x=>e2(x.kunde||(x.notiz==="Sperre"?"Sperre":"belegt"))+", "+kurzD(ausISO(x.von))+" bis "+kurzD(ausISO(x.notiz==="Sperre"?((v,b)=>{const t=String(b),z=t.slice(11,16);if(z&&z!=="00:00")return t.slice(0,10);const d=new Date(t.slice(0,10)+"T12:00");if(isNaN(d))return b;d.setDate(d.getDate()-1);const s=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"),v0=String(v||"").slice(0,10);return v0&&s<v0?v0:s})(x.von,x.bis):(x.bisPlan||x.bis)))).join("; ");
   const kmW=v?kmWechsel(v,v.auto,ziel):null;
   const unter=kopf+"<br><br>"+(kmW?"Datum, Mietpreis, Kunde und Zahlungen bleiben gleich.<br>"+e2(kmW.text):"Datum, Preis, Kunde und Zahlungen bleiben gleich.")
     +(bel.length?'<span class="knWarn">Achtung: '+e2(kurz(ziel))+" ist in dieser Zeit schon "+wort+" ("+wer+"). Danach ist das Auto doppelt verplant.</span>":"");
